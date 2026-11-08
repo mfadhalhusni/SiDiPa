@@ -52,9 +52,9 @@ $statusEfektif = $t !== null ? (string) $t['status'] : ($levelOtomatis > 0 ? 'ba
 
 $skor = $semesterId > 0 ? skor_per_aspek($siswaId, $semesterId) : [];
 $agregat = ringkasan_skor_siswa($skor);
-$radarCx = 350.0;
-$radarCy = 220.0;
-$radarR = 132.0;
+$radarCx = 180.0;
+$radarCy = 127.0;
+$radarR = 70.0;
 $radarN = count($skor);
 $radarKoordinat = static function (float $radius, int $index) use ($radarCx, $radarCy, $radarN): array {
     $sudut = deg2rad(-90 + ($radarN > 0 ? 360 * $index / $radarN : 0));
@@ -65,7 +65,7 @@ foreach ($skor as $i => $barisSkor) {
     // Grafik memakai capaian 0–100%; angka asli (termasuk minus/>100%) tetap ada di tabel.
     $persenGrafik = max(0.0, min(100.0, (float) $barisSkor['persentase']));
     [$x, $y] = $radarKoordinat($radarR * $persenGrafik / 100, (int) $i);
-    [$lx, $ly] = $radarKoordinat($radarR + 43, (int) $i);
+    [$lx, $ly] = $radarKoordinat($radarR + 35, (int) $i);
     $radarNilai[] = [
         'x' => $x, 'y' => $y, 'label_x' => $lx, 'label_y' => $ly,
         'anchor' => cos(deg2rad(-90 + ($radarN > 0 ? 360 * $i / $radarN : 0))) > 0.25
@@ -80,7 +80,7 @@ $radarPoligon = implode(' ', array_map(
 ));
 $pelanggaran = catatan_pelanggaran_siswa($siswaId, $semesterId);
 $penanganan = riwayat_penanganan_siswa($siswaId, $semesterId);
-$timelinePenanganan = array_slice(array_reverse($penanganan), -6);
+$timelinePenanganan = array_slice(array_reverse($penanganan), -4);
 $tindakLanjut = $semesterId > 0
     ? db_semua(
         'SELECT id, pemicu, tindak_lanjut, status, tanggal FROM pembinaan
@@ -95,61 +95,92 @@ halaman_atas('Detail Penanganan', $siswa['nama'] . ' · ' . $siswa['kelas'], [
 ]);
 ?>
 
-<section class="kartu kartu-sapa-siswa bg-ungu margin-bawah">
-  <?php if ($foto !== ''): ?>
-    <img class="foto-profil" src="<?= e(url($foto)) ?>" alt="Foto profil <?= e($siswa['nama']) ?>">
-  <?php else: ?>
-    <span class="foto-profil foto-inisial" aria-hidden="true"><?= e(inisial((string) $siswa['nama'])) ?></span>
-  <?php endif; ?>
-  <div class="sapa-siswa">
+<section class="kartu bk-profil margin-bawah">
+  <div class="bk-profil-foto">
+    <?php if ($foto !== ''): ?>
+      <img class="foto-profil" src="<?= e(url($foto)) ?>" alt="Foto profil <?= e($siswa['nama']) ?>">
+    <?php else: ?>
+      <span class="foto-profil foto-inisial" aria-hidden="true"><?= e(inisial((string) $siswa['nama'])) ?></span>
+    <?php endif; ?>
+  </div>
+  <div class="bk-profil-info">
     <p class="label-kecil">Profil siswa · <?= e($semester['nama'] ?? 'Semester tidak tersedia') ?></p>
     <h2 style="margin:0"><?= e($siswa['nama']) ?></h2>
     <p class="teks-kecil" style="margin:4px 0 0">NIS <?= e($siswa['nis']) ?> · <?= e($siswa['kelas']) ?> · Tahun ajaran <?= e($semester['tahun_ajaran'] ?? '-') ?></p>
-    <p class="teks-kecil" style="margin:6px 0 0">Semester ini tercatat <?= e((string) $ringkasan['jumlah_pelanggaran']) ?> pelanggaran aktif dengan total pengurangan <?= e((string) $ringkasan['total_negatif']) ?> poin. Level saat ini <?= e($levelEfektif > 0 ? informasi_level($levelEfektif)['kode'] : 'belum ditetapkan') ?>.</p>
+    <p class="bk-profil-deskripsi">Semester ini tercatat <strong><?= e((string) $ringkasan['jumlah_pelanggaran']) ?> pelanggaran aktif</strong>, total pengurangan <strong><?= e((string) $ringkasan['total_negatif']) ?> poin</strong>, dan <?= $levelEfektif > 0 ? 'level penanganan <strong>' . e($info['kode']) . '</strong>' : 'belum ada level penanganan' ?>.</p>
+    <div class="bk-profil-statistik" aria-label="Statistik ringkas siswa">
+      <div class="bk-stat-mini"><span>Poin negatif</span><strong><?= e((string) $ringkasan['total_negatif']) ?></strong></div>
+      <div class="bk-stat-mini"><span>Pelanggaran berat</span><strong><?= e((string) $ringkasan['jumlah_berat']) ?></strong></div>
+      <div class="bk-stat-mini"><span>Level otomatis</span><strong><?= e($levelOtomatis > 0 ? informasi_level($levelOtomatis)['kode'] : '-') ?></strong></div>
+      <div class="bk-stat-mini"><span>Level penanganan</span><strong><?= e($levelEfektif > 0 ? $info['kode'] : '-') ?></strong></div>
+    </div>
   </div>
+  <figure class="bk-profil-radar" aria-labelledby="judul-radar-siswa">
+    <figcaption id="judul-radar-siswa"><strong>Profil statistik</strong><span><?= e(number_format((float) $agregat['rata_persen'], 1, ',', '.')) ?>% · <?= e($agregat['predikat']) ?></span></figcaption>
+    <?php if ($radarN >= 3): ?>
+      <svg class="radar-svg radar-svg-mini" viewBox="0 0 360 255" role="img" aria-labelledby="judul-radar-svg deskripsi-radar-svg">
+        <title id="judul-radar-svg">Grafik radar enam aspek karakter <?= e($siswa['nama']) ?></title>
+        <desc id="deskripsi-radar-svg">Capaian <?= e(implode(', ', array_column($skor, 'aspek'))) ?> terhadap target semester. Skala visual 0 sampai 100 persen.</desc>
+        <?php foreach ([25, 50, 75, 100] as $lingkar): ?>
+          <?php
+            $titikCincin = [];
+            foreach ($skor as $i => $_):
+                [$gx, $gy] = $radarKoordinat($radarR * $lingkar / 100, (int) $i);
+                $titikCincin[] = round($gx, 1) . ',' . round($gy, 1);
+            endforeach;
+          ?>
+          <polygon points="<?= e(implode(' ', $titikCincin)) ?>" fill="<?= $lingkar === 100 ? '#39b7df' : 'none' ?>" fill-opacity="<?= $lingkar === 100 ? '.08' : '0' ?>" stroke="#67a9bf" stroke-width="1" />
+        <?php endforeach; ?>
+        <?php foreach ($skor as $i => $_): ?>
+          <?php [$ax, $ay] = $radarKoordinat($radarR, (int) $i); ?>
+          <line x1="<?= e((string) $radarCx) ?>" y1="<?= e((string) $radarCy) ?>" x2="<?= e((string) round($ax, 1)) ?>" y2="<?= e((string) round($ay, 1)) ?>" stroke="#77aabc" stroke-width="1" />
+        <?php endforeach; ?>
+        <polygon points="<?= e($radarPoligon) ?>" fill="#37b8e0" fill-opacity=".58" stroke="#157caa" stroke-width="2" stroke-linejoin="round" />
+        <?php foreach ($radarNilai as $titik): ?>
+          <circle cx="<?= e((string) round($titik['x'], 1)) ?>" cy="<?= e((string) round($titik['y'], 1)) ?>" r="3" fill="#fff" stroke="#126d98" stroke-width="1.5" />
+          <text x="<?= e((string) round($titik['label_x'], 1)) ?>" y="<?= e((string) round($titik['label_y'] - 4, 1)) ?>" text-anchor="<?= e($titik['anchor']) ?>" font-size="10" font-weight="700" fill="#173b4a">
+            <?= e($titik['aspek']) ?>
+            <tspan x="<?= e((string) round($titik['label_x'], 1)) ?>" dy="12" font-size="9" font-weight="500"><?= e(number_format($titik['persentase'], 1, ',', '.')) ?>%</tspan>
+          </text>
+        <?php endforeach; ?>
+      </svg>
+      <p class="bk-radar-catatan">Skala 0–100%; rincian angka asli ada di tabel.</p>
+    <?php else: ?>
+      <p class="teks-kecil">Belum cukup aspek untuk membuat grafik radar.</p>
+    <?php endif; ?>
+  </figure>
 </section>
-
-<div class="grid grid-stat margin-bawah">
-  <div class="kartu kartu-stat bg-koral"><p class="label-kecil">Total poin negatif</p><span class="angka mono"><?= e((string) $ringkasan['total_negatif']) ?></span></div>
-  <div class="kartu kartu-stat bg-oranye"><p class="label-kecil">Pelanggaran berat</p><span class="angka mono"><?= e((string) $ringkasan['jumlah_berat']) ?></span></div>
-  <div class="kartu kartu-stat bg-biru"><p class="label-kecil">Level otomatis</p><span class="angka mono"><?= e($levelOtomatis > 0 ? informasi_level($levelOtomatis)['kode'] : '-') ?></span></div>
-  <div class="kartu kartu-stat bg-ungu"><p class="label-kecil">Level penanganan</p><span class="angka mono"><?= e($levelEfektif > 0 ? $info['kode'] : '-') ?></span></div>
-</div>
 
 <section class="kartu timeline-kartu margin-bawah">
   <div class="timeline-judul">
     <div>
       <p class="label-kecil">Proses penanganan</p>
-      <h2 style="margin:0">Riwayat tahap &amp; tanggal</h2>
+      <h2 style="margin:0">Tahap &amp; tanggal</h2>
     </div>
     <span class="chip badge-abu"><?= e((string) count($penanganan)) ?> catatan</span>
   </div>
   <?php if ($timelinePenanganan !== []): ?>
-    <p class="teks-kecil">Tahap yang benar-benar dicatat BK, diurutkan dari yang lebih lama ke terbaru. Geser mendatar untuk melihat semua tahap.</p>
     <div class="timeline-scroll" role="region" aria-label="Garis waktu proses penanganan siswa" tabindex="0">
       <ol class="timeline-penanganan">
-        <?php foreach ($timelinePenanganan as $index => $p): ?>
+        <?php foreach ($timelinePenanganan as $p): ?>
           <?php $infoRiwayat = informasi_level((int) $p['level']); ?>
-          <li class="timeline-item">
+          <li class="timeline-item timeline-<?= e((string) $p['status']) ?>">
             <p class="timeline-tanggal"><?= e(tanggal_indonesia($p['tanggal'], false)) ?></p>
             <div class="timeline-rel">
               <span class="timeline-titik <?= e(badge_status_penanganan((string) $p['status'])) ?>" aria-label="<?= e(label_status_penanganan((string) $p['status'])) ?>">
-                <?= e($infoRiwayat['kode']) ?>
+                <?= $p['status'] === 'selesai' ? '✓' : e($infoRiwayat['kode']) ?>
               </span>
             </div>
-            <h3><?= e($infoRiwayat['nama']) ?></h3>
+            <h3><?= e($infoRiwayat['kode']) ?> · <?= e($infoRiwayat['nama']) ?></h3>
             <p class="timeline-tahap"><?= e((string) ($p['tahap'] !== '' ? $p['tahap'] : $infoRiwayat['tahap'])) ?></p>
-            <p class="timeline-pj"><strong>Penanggung jawab:</strong> <?= e((string) ($p['penanggung_jawab'] !== '' ? $p['penanggung_jawab'] : $infoRiwayat['penanggung_jawab'])) ?></p>
+            <p class="timeline-pj"><strong><?= e((string) ($p['penanggung_jawab'] !== '' ? $p['penanggung_jawab'] : $infoRiwayat['penanggung_jawab'])) ?></strong></p>
             <span class="chip <?= e(badge_status_penanganan((string) $p['status'])) ?>"><?= e(label_status_penanganan((string) $p['status'])) ?></span>
-            <?php if (trim((string) ($p['catatan'] ?? '')) !== ''): ?>
-              <p class="timeline-catatan"><?= e((string) $p['catatan']) ?></p>
-            <?php endif; ?>
           </li>
         <?php endforeach; ?>
       </ol>
     </div>
     <?php if (count($penanganan) > count($timelinePenanganan)): ?>
-      <p class="teks-kecil">Menampilkan <?= e((string) count($timelinePenanganan)) ?> tahap terbaru; riwayat lengkap tersedia pada tabel di bawah.</p>
+      <p class="teks-kecil">Menampilkan 4 tahap terbaru; semua riwayat tetap tersedia pada tabel di bawah.</p>
     <?php endif; ?>
   <?php else: ?>
     <div class="pesan pesan-info" role="status" style="margin-top:12px"><?= ikon('info', 20) ?><span>Belum ada proses penanganan yang dicatat. Tetapkan level untuk memulai riwayat.</span></div>
@@ -180,44 +211,6 @@ halaman_atas('Detail Penanganan', $siswa['nama'] . ' · ' . $siswa['kelas'], [
     <a class="tombol tombol-putih" href="<?= e(url('pages/bk/tindak_lanjut.php')) ?>"><?= ikon('catatan', 18) ?> Tindak lanjut BK</a>
   </div>
 </section>
-
-<?= bagian_judul('Profil statistik siswa', 'Radar enam aspek · rata-rata capaian ' . $agregat['rata_persen'] . '% (' . $agregat['predikat'] . ').') ?>
-<?php if ($radarN >= 3): ?>
-  <figure class="kartu radar-kartu margin-bawah" aria-labelledby="judul-radar-siswa">
-    <figcaption id="judul-radar-siswa" class="label-kecil">Capaian terhadap target semester</figcaption>
-    <div class="radar-bungkus">
-      <svg class="radar-svg" viewBox="0 0 700 460" role="img" aria-labelledby="judul-radar-svg deskripsi-radar-svg">
-        <title id="judul-radar-svg">Grafik radar enam aspek karakter <?= e($siswa['nama']) ?></title>
-        <desc id="deskripsi-radar-svg">Perbandingan persentase capaian <?= e(implode(', ', array_column($skor, 'aspek'))) ?> terhadap target semester.</desc>
-        <?php foreach ([25, 50, 75, 100] as $lingkar): ?>
-          <?php
-            $titikCincin = [];
-            foreach ($skor as $i => $_):
-                [$gx, $gy] = $radarKoordinat($radarR * $lingkar / 100, (int) $i);
-                $titikCincin[] = round($gx, 1) . ',' . round($gy, 1);
-            endforeach;
-          ?>
-          <polygon points="<?= e(implode(' ', $titikCincin)) ?>" fill="<?= $lingkar === 100 ? '#39b7df' : 'none' ?>" fill-opacity="<?= $lingkar === 100 ? '.10' : '0' ?>" stroke="#67a9bf" stroke-width="1.2" />
-        <?php endforeach; ?>
-        <?php foreach ($skor as $i => $_): ?>
-          <?php [$ax, $ay] = $radarKoordinat($radarR, (int) $i); ?>
-          <line x1="<?= e((string) $radarCx) ?>" y1="<?= e((string) $radarCy) ?>" x2="<?= e((string) round($ax, 1)) ?>" y2="<?= e((string) round($ay, 1)) ?>" stroke="#77aabc" stroke-width="1.2" />
-        <?php endforeach; ?>
-        <polygon points="<?= e($radarPoligon) ?>" fill="#37b8e0" fill-opacity=".62" stroke="#157caa" stroke-width="3" stroke-linejoin="round" />
-        <?php foreach ($radarNilai as $titik): ?>
-          <circle cx="<?= e((string) round($titik['x'], 1)) ?>" cy="<?= e((string) round($titik['y'], 1)) ?>" r="5" fill="#fff" stroke="#126d98" stroke-width="3" />
-          <text x="<?= e((string) round($titik['label_x'], 1)) ?>" y="<?= e((string) round($titik['label_y'] - 5, 1)) ?>" text-anchor="<?= e($titik['anchor']) ?>" font-size="13" font-weight="700" fill="#173b4a">
-            <?= e($titik['aspek']) ?>
-            <tspan x="<?= e((string) round($titik['label_x'], 1)) ?>" dy="16" font-size="12" font-weight="500"><?= e(number_format($titik['persentase'], 1, ',', '.')) ?>%</tspan>
-          </text>
-        <?php endforeach; ?>
-      </svg>
-    </div>
-    <figcaption class="teks-kecil">Grafik dibatasi 0–100% agar mudah dibandingkan. Nilai di bawah 0% tampil pada batas 0%, nilai di atas 100% pada batas 100%; skor dan persentase aslinya tetap ditampilkan pada tabel.</figcaption>
-  </figure>
-<?php else: ?>
-  <div class="pesan pesan-info margin-bawah" role="status"><?= ikon('info', 20) ?><span>Grafik radar memerlukan sedikitnya tiga aspek yang aktif.</span></div>
-<?php endif; ?>
 
 <?= bagian_judul('Rincian skor per aspek', 'Nilai asli, target, persentase, dan predikat semester berjalan.') ?>
 <div class="tabel-bungkus margin-bawah">
