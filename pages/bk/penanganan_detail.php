@@ -80,6 +80,7 @@ $radarPoligon = implode(' ', array_map(
 ));
 $pelanggaran = catatan_pelanggaran_siswa($siswaId, $semesterId);
 $penanganan = riwayat_penanganan_siswa($siswaId, $semesterId);
+$timelinePenanganan = array_slice(array_reverse($penanganan), -6);
 $tindakLanjut = $semesterId > 0
     ? db_semua(
         'SELECT id, pemicu, tindak_lanjut, status, tanggal FROM pembinaan
@@ -114,6 +115,46 @@ halaman_atas('Detail Penanganan', $siswa['nama'] . ' · ' . $siswa['kelas'], [
   <div class="kartu kartu-stat bg-biru"><p class="label-kecil">Level otomatis</p><span class="angka mono"><?= e($levelOtomatis > 0 ? informasi_level($levelOtomatis)['kode'] : '-') ?></span></div>
   <div class="kartu kartu-stat bg-ungu"><p class="label-kecil">Level penanganan</p><span class="angka mono"><?= e($levelEfektif > 0 ? $info['kode'] : '-') ?></span></div>
 </div>
+
+<section class="kartu timeline-kartu margin-bawah">
+  <div class="timeline-judul">
+    <div>
+      <p class="label-kecil">Proses penanganan</p>
+      <h2 style="margin:0">Riwayat tahap &amp; tanggal</h2>
+    </div>
+    <span class="chip badge-abu"><?= e((string) count($penanganan)) ?> catatan</span>
+  </div>
+  <?php if ($timelinePenanganan !== []): ?>
+    <p class="teks-kecil">Tahap yang benar-benar dicatat BK, diurutkan dari yang lebih lama ke terbaru. Geser mendatar untuk melihat semua tahap.</p>
+    <div class="timeline-scroll" role="region" aria-label="Garis waktu proses penanganan siswa" tabindex="0">
+      <ol class="timeline-penanganan">
+        <?php foreach ($timelinePenanganan as $index => $p): ?>
+          <?php $infoRiwayat = informasi_level((int) $p['level']); ?>
+          <li class="timeline-item">
+            <p class="timeline-tanggal"><?= e(tanggal_indonesia($p['tanggal'], false)) ?></p>
+            <div class="timeline-rel">
+              <span class="timeline-titik <?= e(badge_status_penanganan((string) $p['status'])) ?>" aria-label="<?= e(label_status_penanganan((string) $p['status'])) ?>">
+                <?= e($infoRiwayat['kode']) ?>
+              </span>
+            </div>
+            <h3><?= e($infoRiwayat['nama']) ?></h3>
+            <p class="timeline-tahap"><?= e((string) ($p['tahap'] !== '' ? $p['tahap'] : $infoRiwayat['tahap'])) ?></p>
+            <p class="timeline-pj"><strong>Penanggung jawab:</strong> <?= e((string) ($p['penanggung_jawab'] !== '' ? $p['penanggung_jawab'] : $infoRiwayat['penanggung_jawab'])) ?></p>
+            <span class="chip <?= e(badge_status_penanganan((string) $p['status'])) ?>"><?= e(label_status_penanganan((string) $p['status'])) ?></span>
+            <?php if (trim((string) ($p['catatan'] ?? '')) !== ''): ?>
+              <p class="timeline-catatan"><?= e((string) $p['catatan']) ?></p>
+            <?php endif; ?>
+          </li>
+        <?php endforeach; ?>
+      </ol>
+    </div>
+    <?php if (count($penanganan) > count($timelinePenanganan)): ?>
+      <p class="teks-kecil">Menampilkan <?= e((string) count($timelinePenanganan)) ?> tahap terbaru; riwayat lengkap tersedia pada tabel di bawah.</p>
+    <?php endif; ?>
+  <?php else: ?>
+    <div class="pesan pesan-info" role="status" style="margin-top:12px"><?= ikon('info', 20) ?><span>Belum ada proses penanganan yang dicatat. Tetapkan level untuk memulai riwayat.</span></div>
+  <?php endif; ?>
+</section>
 
 <section class="kartu margin-bawah">
   <p class="label-kecil">Penanganan berjalan</p>

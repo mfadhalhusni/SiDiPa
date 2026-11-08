@@ -399,6 +399,18 @@ table.tabel td .baris-tombol { flex-wrap: nowrap; }
 .radar-kartu { margin-left: 0; margin-right: 0; }
 .radar-bungkus { width: 100%; overflow-x: auto; }
 .radar-svg { display: block; width: min(100%, 700px); min-width: 540px; height: auto; margin: 8px auto; }
+.timeline-kartu { min-width: 0; }
+.timeline-judul { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.timeline-scroll { width: 100%; overflow-x: auto; padding: 8px 2px 12px; }
+.timeline-penanganan { display: flex; list-style: none; gap: 0; min-width: max-content; margin: 10px 0 0; padding: 0; }
+.timeline-item { position: relative; flex: 0 0 238px; min-height: 230px; padding: 0 20px 10px 0; white-space: normal; }
+.timeline-item:not(:last-child)::after { content: ''; position: absolute; z-index: 0; top: 48px; left: 39px; right: -19px; height: 4px; background: #93c9d9; }
+.timeline-tanggal { margin: 0 0 8px; font-size: .82rem; font-weight: 700; }
+.timeline-rel { position: relative; z-index: 1; display: flex; align-items: center; height: 42px; }
+.timeline-titik { display: grid; place-items: center; width: 38px; height: 38px; border: 3px solid var(--hitam); border-radius: 50%; font-size: .72rem; font-weight: 800; }
+.timeline-item h3 { margin: 8px 0 4px; font-size: 1rem; }
+.timeline-tahap, .timeline-pj, .timeline-catatan { margin: 4px 0; font-size: .82rem; line-height: 1.45; }
+.timeline-catatan { padding: 8px; background: var(--krem); border-left: 3px solid var(--hitam); border-radius: 4px; }
 /* ---------- Beranda siswa: sapaan, foto, ringkasan nilai ------------------ */
 .kartu-sapa-siswa { display: flex; align-items: center; gap: 14px; }
 .sapa-siswa { min-width: 0; }
