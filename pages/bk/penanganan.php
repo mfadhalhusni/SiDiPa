@@ -170,7 +170,7 @@ halaman_atas('Siswa Bermasalah', 'Level penanganan BK · ' . ($semester['nama'] 
     <tbody>
     <?php foreach ($tampil as $s): ?>
       <tr>
-        <td><strong><?= e($s['nama']) ?></strong><br><span class="teks-kecil mono"><?= e($s['nis']) ?></span></td>
+        <td><a class="tautan-tegas" href="<?= e($urlDetail((int) $s['id'])) ?>"><strong><?= e($s['nama']) ?></strong></a><br><span class="teks-kecil mono"><?= e($s['nis']) ?></span></td>
         <td><?= e($s['kelas']) ?></td>
         <td class="mono"><?= e((string) $s['total_negatif']) ?> <span class="teks-kecil">(<?= e((string) $s['jumlah_pelanggaran']) ?> catatan)</span></td>
         <td class="mono"><?= e((string) $s['jumlah_berat']) ?></td>

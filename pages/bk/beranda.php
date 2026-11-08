@@ -90,7 +90,7 @@ halaman_atas('Dashboard BK', 'Bimbingan dan konseling', [
     <tbody>
     <?php foreach (array_slice($bermasalah, 0, 10) as $b): ?>
       <tr>
-        <td><strong><?= e($b['nama']) ?></strong><br><span class="teks-kecil mono"><?= e($b['nis']) ?></span></td>
+        <td><a class="tautan-tegas" href="<?= e(url('pages/bk/penanganan_detail.php?siswa_id=' . (int) $b['id'])) ?>"><strong><?= e($b['nama']) ?></strong></a><br><span class="teks-kecil mono"><?= e($b['nis']) ?></span></td>
         <td><?= e($b['kelas']) ?></td>
         <td class="mono"><?= e((string) $b['total_negatif']) ?></td>
         <td><span class="chip <?= e(badge_level((int) $b['level'])) ?>"><?= e($b['level_kode']) ?></span><br><span class="teks-kecil"><?= e($b['level_nama']) ?></span></td>

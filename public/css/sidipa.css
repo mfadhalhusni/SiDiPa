@@ -394,6 +394,11 @@ table.tabel td .baris-tombol { flex-wrap: nowrap; }
 .daftar-tautan { display: grid; gap: 10px; }
 .daftar-tautan a { display: flex; align-items: center; gap: 10px; padding: 12px; background: var(--putih); border: var(--tebal) solid var(--hitam); border-radius: 8px; box-shadow: var(--bayang-kecil); font-weight: 700; min-height: 44px; }
 .daftar-tautan a:active { transform: translate(4px, 4px); box-shadow: none; }
+.tautan-tegas { color: inherit; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.tautan-tegas:hover { color: #126d98; }
+.radar-kartu { margin-left: 0; margin-right: 0; }
+.radar-bungkus { width: 100%; overflow-x: auto; }
+.radar-svg { display: block; width: min(100%, 700px); min-width: 540px; height: auto; margin: 8px auto; }
 /* ---------- Beranda siswa: sapaan, foto, ringkasan nilai ------------------ */
 .kartu-sapa-siswa { display: flex; align-items: center; gap: 14px; }
 .sapa-siswa { min-width: 0; }
