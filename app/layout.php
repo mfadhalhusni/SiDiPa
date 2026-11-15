@@ -26,12 +26,12 @@ function menu_samping_utama(string $peran): array
     }
     if ($peran === 'bk') {
         return [
-            ['kelompok' => 'RINGKASAN', 'label' => 'Dashboard BK', 'url' => 'pages/bk/beranda.php', 'ikon' => 'beranda'],
-            ['kelompok' => 'LAYANAN SISWA', 'label' => 'Siswa Bermasalah', 'url' => 'pages/bk/penanganan.php', 'ikon' => 'peringatan'],
-            ['kelompok' => 'LAYANAN SISWA', 'label' => 'Siswa Pembinaan', 'url' => 'pages/guru/pembinaan.php', 'ikon' => 'pembinaan'],
-            ['kelompok' => 'LAYANAN SISWA', 'label' => 'Tindak Lanjut', 'url' => 'pages/bk/tindak_lanjut.php', 'ikon' => 'catatan'],
-            ['kelompok' => 'DATA & LAPORAN', 'label' => 'Laporan', 'url' => 'pages/umum/laporan.php', 'ikon' => 'grafik'],
-            ['kelompok' => 'DATA & LAPORAN', 'label' => 'Rekap Kehadiran', 'url' => 'pages/umum/rekap_kehadiran.php', 'ikon' => 'rekap'],
+            ['label' => 'Dashboard BK', 'url' => 'pages/bk/beranda.php', 'ikon' => 'beranda'],
+            ['label' => 'Siswa Bermasalah', 'url' => 'pages/bk/penanganan.php', 'ikon' => 'peringatan'],
+            ['label' => 'Siswa Pembinaan', 'url' => 'pages/guru/pembinaan.php', 'ikon' => 'pembinaan'],
+            ['label' => 'Tindak Lanjut', 'url' => 'pages/bk/tindak_lanjut.php', 'ikon' => 'catatan'],
+            ['label' => 'Laporan', 'url' => 'pages/umum/laporan.php', 'ikon' => 'grafik'],
+            ['label' => 'Rekap Kehadiran', 'url' => 'pages/umum/rekap_kehadiran.php', 'ikon' => 'rekap'],
         ];
     }
     if ($peran === 'kepsek') {
@@ -196,27 +196,12 @@ function halaman_atas(string $judul, string $keterangan = '', array $opsi = []):
     if ($sidebar) {
         echo '<aside class="sidebar" aria-label="Menu utama"><a class="merek-samping" href="' . e(url(auth_landing($peran))) . '">';
         echo '<span class="kotak-logo">' . ikon('sekolah', 26) . '</span><span>SiDiPa<small>' . e($peran === 'admin' ? 'Panel admin' : ($peran === 'bk' ? 'Bimbingan konseling' : 'Kepala sekolah')) . '</small></span></a>';
-        echo '<nav class="nav-samping" aria-label="Navigasi utama"><p class="label-kecil">MENU</p>';
+        echo '<nav class="nav-samping"><p class="label-kecil">MENU</p>';
         $halamanAktif = $skrip === 'penanganan_detail.php' ? 'penanganan.php' : $skrip;
-        $grupMenu = [];
-        foreach (menu_samping_utama($peran) as $itemMenu) {
-            $grupMenu[(string) ($itemMenu['kelompok'] ?? '')][] = $itemMenu;
-        }
-        $indeksGrup = 0;
-        foreach ($grupMenu as $namaGrup => $daftarItem) {
-            $idDaftar = 'menu-samping-' . $indeksGrup++;
-            echo '<div class="nav-menu-grup">';
-            if ($namaGrup !== '') {
-                echo '<button class="nav-menu-judul" type="button" data-toggle-menu-grup aria-expanded="true" aria-controls="' . e($idDaftar) . '">'
-                    . '<span>' . e($namaGrup) . '</span>' . ikon('panah_kanan', 15, 'nav-menu-panah') . '</button>';
-            }
-            echo '<div class="nav-menu-anak' . ($namaGrup === '' ? ' nav-menu-anak-datar' : '') . '" id="' . e($idDaftar) . '">';
-            foreach ($daftarItem as $item) {
-                $isAktif = basename($item['url']) === $halamanAktif ? ' aria-current="page" class="item-samping aktif"' : ' class="item-samping"';
-                echo '<a' . $isAktif . ' href="' . e(url($item['url'])) . '">' . ikon($item['ikon'], 22)
-                    . '<span>' . e($item['label']) . '</span></a>';
-            }
-            echo '</div></div>';
+        foreach (menu_samping_utama($peran) as $item) {
+            $isAktif = basename($item['url']) === $halamanAktif ? ' aria-current="page" class="item-samping aktif"' : ' class="item-samping"';
+            echo '<a' . $isAktif . ' href="' . e(url($item['url'])) . '">' . ikon($item['ikon'], 22)
+                . '<span>' . e($item['label']) . '</span></a>';
         }
         echo '</nav><div class="kaki-samping"><a class="profil-samping" href="' . e(url('pages/profil.php')) . '">';
         $fotoSamping = foto_pengguna((int) ($pengguna['id'] ?? 0));

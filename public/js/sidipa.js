@@ -79,16 +79,6 @@
   });
 
   document.addEventListener('click', function (event) {
-    var pemicuGrup = event.target.closest('[data-toggle-menu-grup]');
-    if (pemicuGrup) {
-      var daftarGrup = document.getElementById(pemicuGrup.getAttribute('aria-controls'));
-      if (daftarGrup) {
-        var bukaGrup = pemicuGrup.getAttribute('aria-expanded') !== 'true';
-        pemicuGrup.setAttribute('aria-expanded', String(bukaGrup));
-        daftarGrup.hidden = !bukaGrup;
-      }
-      return;
-    }
     if (event.target.closest('[data-toggle-sidebar]')) {
       aturSidebar(!document.body.classList.contains('sidebar-terbuka'));
       return;
