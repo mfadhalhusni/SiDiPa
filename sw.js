@@ -8,7 +8,7 @@
  | ============================================================ */
 'use strict';
 
-const VERSI_CACHE = 'sidipa-pwa-v3';
+const VERSI_CACHE = 'sidipa-pwa-v4';
 const SCOPE = self.registration.scope;              // selalu diakhiri '/'
 const URL_SCOPE = new URL(SCOPE);
 const AWALAN = URL_SCOPE.pathname;                  // mis. '/' atau '/sidipa/'
