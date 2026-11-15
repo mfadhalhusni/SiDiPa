@@ -37,7 +37,7 @@ try {
 
 halaman_atas('Dashboard admin', pengaturan('nama_sekolah', 'SiDiPa'), ['nav' => 'beranda']);
 ?>
-<div class="kartu bg-kuning margin-bawah">
+<div class="kartu ds-welcome margin-bawah">
   <p class="label-kecil">Semester berjalan</p>
   <h2 style="margin:0"><?= e($semester['nama'] ?? 'Belum ada semester') ?></h2>
   <p class="teks-kecil" style="margin:4px 0 0">
@@ -47,13 +47,24 @@ halaman_atas('Dashboard admin', pengaturan('nama_sekolah', 'SiDiPa'), ['nav' => 
 </div>
 
 <div class="grid grid-stat margin-bawah">
-  <?php foreach ($stat as $s): ?>
-    <div class="kartu kartu-stat <?= e($s['warna']) ?>">
+  <?php foreach (array_slice($stat, 0, 4) as $s): ?>
+    <div class="kartu kartu-stat">
       <p class="label-kecil"><?= e($s['label']) ?></p>
       <span class="angka mono"><?= e($s['nilai']) ?></span>
     </div>
   <?php endforeach; ?>
 </div>
+<details class="ds-stat-lanjutan margin-bawah">
+  <summary>Statistik lainnya <span>Catatan semester, banding, sertifikat, dan antrian WA</span></summary>
+  <div class="grid grid-stat">
+    <?php foreach (array_slice($stat, 4) as $s): ?>
+      <div class="kartu kartu-stat">
+        <p class="label-kecil"><?= e($s['label']) ?></p>
+        <span class="angka mono"><?= e($s['nilai']) ?></span>
+      </div>
+    <?php endforeach; ?>
+  </div>
+</details>
 
 <div class="grid grid-2">
   <section class="kartu">

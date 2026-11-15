@@ -34,22 +34,27 @@ halaman_atas('Dashboard BK', 'Bimbingan dan konseling', [
         . '<a class="tombol tombol-utama" href="' . e(url('pages/bk/tindak_lanjut.php')) . '">' . ikon('catatan', 20) . ' Tindak Lanjut</a>',
 ]);
 ?>
-<section class="kartu bg-ungu margin-bawah">
+<section class="kartu ds-welcome margin-bawah">
   <p class="label-kecil">Halo, <?= e($pengguna['nama']) ?>!</p>
   <h2 style="margin:0"><?= e($semester['nama'] ?? 'Belum ada semester aktif') ?></h2>
   <p class="teks-kecil" style="margin:4px 0 0">Ringkasan bulan <?= e(NAMA_BULAN[(int) date('n')] . ' ' . date('Y')) ?>. Peringkat siswa dengan skor terendah tidak pernah ditampilkan.</p>
 </section>
 
 <div class="grid grid-stat margin-bawah">
-  <div class="kartu kartu-stat bg-biru"><p class="label-kecil">Siswa aktif</p><span class="angka mono"><?= e($stat['siswa']) ?></span></div>
-  <div class="kartu kartu-stat bg-koral"><p class="label-kecil">Perlu pembinaan</p><span class="angka mono"><?= e($stat['pembinaan']) ?></span></div>
-  <div class="kartu kartu-stat bg-ungu"><p class="label-kecil">Siswa bermasalah</p><span class="angka mono"><?= e($stat['bermasalah']) ?></span></div>
-  <div class="kartu kartu-stat bg-oranye"><p class="label-kecil">Level L3–L4</p><span class="angka mono"><?= e($stat['level_tinggi']) ?></span></div>
-  <div class="kartu kartu-stat bg-toska"><p class="label-kecil">Hadir hari ini</p><span class="angka mono"><?= e($stat['hadir']) ?></span></div>
-  <div class="kartu kartu-stat bg-oranye"><p class="label-kecil">Alpa hari ini</p><span class="angka mono"><?= e($stat['alpa']) ?></span></div>
-  <div class="kartu kartu-stat bg-pink"><p class="label-kecil">Banding menunggu</p><span class="angka mono"><?= e($stat['banding']) ?></span></div>
-  <div class="kartu kartu-stat bg-kuning"><p class="label-kecil">Sertifikat terbit</p><span class="angka mono"><?= e($stat['sertifikat']) ?></span></div>
+  <div class="kartu kartu-stat"><p class="label-kecil">Siswa aktif</p><span class="angka mono"><?= e($stat['siswa']) ?></span></div>
+  <div class="kartu kartu-stat"><p class="label-kecil">Siswa bermasalah</p><span class="angka mono"><?= e($stat['bermasalah']) ?></span></div>
+  <div class="kartu kartu-stat"><p class="label-kecil">Perlu pembinaan</p><span class="angka mono"><?= e($stat['pembinaan']) ?></span></div>
+  <div class="kartu kartu-stat"><p class="label-kecil">Hadir hari ini</p><span class="angka mono"><?= e($stat['hadir']) ?></span></div>
 </div>
+<details class="ds-stat-lanjutan margin-bawah">
+  <summary>Statistik lainnya <span>Level tinggi, alpa, banding, dan sertifikat</span></summary>
+  <div class="grid grid-stat">
+    <div class="kartu kartu-stat"><p class="label-kecil">Level L3–L4</p><span class="angka mono"><?= e($stat['level_tinggi']) ?></span></div>
+    <div class="kartu kartu-stat"><p class="label-kecil">Alpa hari ini</p><span class="angka mono"><?= e($stat['alpa']) ?></span></div>
+    <div class="kartu kartu-stat"><p class="label-kecil">Banding menunggu</p><span class="angka mono"><?= e($stat['banding']) ?></span></div>
+    <div class="kartu kartu-stat"><p class="label-kecil">Sertifikat terbit</p><span class="angka mono"><?= e($stat['sertifikat']) ?></span></div>
+  </div>
+</details>
 
 <section class="kartu margin-bawah">
   <p class="label-kecil">Jalan pintas</p>

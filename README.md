@@ -17,7 +17,7 @@ Sistem penilaian karakter siswa berbasis poin, kehadiran barcode (QR), dan serti
 | Pengaturan | Semua jam, bobot poin otomatis, target aspek, ambang predikat/pembinaan, poin penilaian bulanan, identitas sekolah, tanda tangan, dan konfigurasi WA lewat satu halaman admin |
 | Skor | `skor_per_aspek()` mulai dari 0 per semester, tanpa batas atas, boleh minus; predikat **per aspek** (A+/A/B+/B/B-/C+/C/D) terhadap target aspek, plus predikat **keseluruhan** di beranda siswa (bagian 16 dan 17) |
 | Kerahasiaan pencatat | `riwayat_catatan()` dan `catatan_saya()` memilih kolom secara eksplisit; `pencatat_id` tidak pernah dikirim ke siswa, wali kelas, BK, kepala sekolah, guru lain, atau wali murid. Hanya `lihat_pencatat()` (khusus admin) yang membukanya dan **selalu** menulis `log_akses` |
-| Tema | Krem `#FFF3E4` + pola titik 1,5 px / 18 px, border hitam 3 px, bayangan keras, 7 warna datar, Space Grotesk, efek tekan `translate(4px,4px)`, ikon SVG inline, target sentuh 44 px, navigasi bawah mobile + sidebar desktop |
+| Tema antarmuka | SaaS minimalis: latar `#F8FAFC`, surface putih, teks slate, aksen kuning `#FACC15` dan ungu `#8B5CF6`, Plus Jakarta Sans, border tipis, shadow lembut, sidebar desktop/drawer tablet, navigasi bawah mobile, tabel responsif berbentuk kartu di layar kecil |
 | Cron | `cron/harian.php`, `cron/mingguan.php`, `cron/wa.php` + tombol manual admin. Idempoten lewat `kunci_unik`; WA masuk antrian, jeda acak 3–8 detik, maksimal 20 pesan, 3 percobaan |
 | Verifikasi publik | `verifikasi.php?kode=...` tanpa login, hanya status, nama, kelas, semester, dan skor per aspek; admin yang login mendapat form pembatalan beralasan |
 | Contoh data | `contoh/siswa_contoh.csv` dan `contoh/data_contoh.sql` (3 kelas, 20 siswa fiktif, 3 guru) |
@@ -255,7 +255,7 @@ Seluruh sistem sekarang installable: ada `manifest.webmanifest`, `sw.js`, ikon 1
 1. Buka aplikasi lewat **HTTPS** (atau `localhost` saat uji coba) di Chrome/Edge Android atau Safari iOS.
 2. Android: tombol **Pasang** muncul di header (dan di halaman login/verifikasi) saat browser mengirim `beforeinstallprompt`; atau menu browser → *Install app* / *Add to Home Screen*.
 3. iOS: tombol **Bagikan** → *Tambahkan ke Layar Utama*. Ikon `apple-touch-icon.png` dan `apple-mobile-web-app-*` sudah disiapkan.
-4. Setelah terpasang, aplikasi terbuka `display: standalone` tanpa bilah alamat; warna tema `#FFF3E4` mengikuti desain neo-brutalism. Shortcut di ikon aplikasi langsung menuju *Verifikasi Sertifikat* dan *Masuk*.
+4. Setelah terpasang, aplikasi terbuka `display: standalone` tanpa bilah alamat; warna tema mengikuti sistem antarmuka SiDiPa (`#F8FAFC` dengan aksen `#FACC15`). Shortcut di ikon aplikasi langsung menuju *Verifikasi Sertifikat* dan *Masuk*.
 
 ### Strategi cache (penting untuk keamanan)
 

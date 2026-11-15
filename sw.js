@@ -8,7 +8,7 @@
  | ============================================================ */
 'use strict';
 
-const VERSI_CACHE = 'sidipa-pwa-v2';
+const VERSI_CACHE = 'sidipa-pwa-v3';
 const SCOPE = self.registration.scope;              // selalu diakhiri '/'
 const URL_SCOPE = new URL(SCOPE);
 const AWALAN = URL_SCOPE.pathname;                  // mis. '/' atau '/sidipa/'
@@ -18,6 +18,7 @@ const ASET_SHELL = [
   u('offline.html'),
   u('manifest.webmanifest'),
   u('public/css/sidipa.css'),
+  u('public/css/redesign.css'),
   u('public/css/cetak.css'),
   u('public/css/kartu.css'),
   u('public/js/sidipa.js'),

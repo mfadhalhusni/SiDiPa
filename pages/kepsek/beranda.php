@@ -37,7 +37,7 @@ $warna = ['bg-koral', 'bg-kuning', 'bg-toska', 'bg-ungu', 'bg-oranye', 'bg-biru'
 
 halaman_atas('Dashboard Kepala Sekolah', 'Laporan hanya baca', ['nav' => 'beranda']);
 ?>
-<section class="kartu bg-biru margin-bawah">
+<section class="kartu ds-welcome margin-bawah">
   <p class="label-kecil">Halo, <?= e($pengguna['nama']) ?>!</p>
   <h2 style="margin:0"><?= e($semester['nama'] ?? 'Belum ada semester aktif') ?></h2>
   <p class="teks-kecil" style="margin:4px 0 0">Tahun ajaran <?= e($semester['tahun_ajaran'] ?? '-') ?> · <?= e(NAMA_BULAN[(int) date('n')] . ' ' . date('Y')) ?>. Akun kepala sekolah hanya dapat membaca laporan.</p>

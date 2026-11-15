@@ -66,6 +66,14 @@ function menu_bawah_utama(): array
  */
 function menu_bawah_peran(string $peran): array
 {
+    if ($peran === 'bk') {
+        return [
+            ['id' => 'beranda', 'label' => 'Beranda', 'ikon' => 'beranda', 'url' => 'pages/bk/beranda.php'],
+            ['id' => 'siswa', 'label' => 'Siswa', 'ikon' => 'peringatan', 'url' => 'pages/bk/penanganan.php'],
+            ['id' => 'tindak', 'label' => 'Tindak Lanjut', 'ikon' => 'catatan', 'url' => 'pages/bk/tindak_lanjut.php'],
+            ['id' => 'laporan', 'label' => 'Laporan', 'ikon' => 'grafik', 'url' => 'pages/umum/laporan.php'],
+        ];
+    }
     $menu = menu_bawah_utama();
     if ($peran === 'siswa') {
         foreach ($menu as $i => $item) {
@@ -82,6 +90,13 @@ function menu_bawah_peran(string $peran): array
 function nav_aktif_dari_skrip(): string
 {
     $skrip = strtolower(basename((string) ($_SERVER['SCRIPT_NAME'] ?? '')));
+    if (auth_peran() === 'bk') {
+        if (str_contains($skrip, 'beranda') || str_contains($skrip, 'dashboard')) { return 'beranda'; }
+        if (in_array($skrip, ['penanganan.php', 'penanganan_detail.php', 'pembinaan.php'], true)) { return 'siswa'; }
+        if ($skrip === 'tindak_lanjut.php') { return 'tindak'; }
+        if (in_array($skrip, ['laporan.php', 'rekap_kehadiran.php', 'rekap.php'], true)) { return 'laporan'; }
+        return '';
+    }
     foreach (['beranda', 'dashboard'] as $kunci) {
         if (str_contains($skrip, $kunci)) {
             return 'beranda';
@@ -130,7 +145,7 @@ function pwa_meta(): string
     $favicon = asset('img/favicon.png');
     $svg = asset('img/logo-sidipa.svg');
 
-    return '<meta name="theme-color" content="#FFF3E4">'
+    return '<meta name="theme-color" content="#F8FAFC">'
         . '<meta name="sidipa-base" content="' . e($basis) . '">'
         . '<meta name="description" content="SiDiPa — penilaian karakter siswa, kehadiran QR, ibadah, dan sertifikat digital.">'
         . '<meta name="apple-mobile-web-app-capable" content="yes">'
@@ -138,7 +153,7 @@ function pwa_meta(): string
         . '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">'
         . '<meta name="apple-mobile-web-app-title" content="SiDiPa">'
         . '<meta name="application-name" content="SiDiPa">'
-        . '<meta name="msapplication-TileColor" content="#FFD93D">'
+        . '<meta name="msapplication-TileColor" content="#FACC15">'
         . '<meta name="format-detection" content="telephone=no">'
         . '<link rel="manifest" href="' . e($manifest) . '">'
         . '<link rel="icon" type="image/png" sizes="64x64" href="' . e($favicon) . '">'
@@ -173,26 +188,36 @@ function halaman_atas(string $judul, string $keterangan = '', array $opsi = []):
     echo '<title>' . e($judul) . ' - SiDiPa</title>';
     echo '<link rel="preconnect" href="https://fonts.googleapis.com">';
     echo '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>';
-    echo '<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">';
+    echo '<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">';
     echo '<link rel="stylesheet" href="' . e(asset('css/sidipa.css')) . '">';
+    echo '<link rel="stylesheet" href="' . e(asset('css/redesign.css')) . '">';
     echo '</head><body class="peran-' . e($peran) . '"><div class="kerangka">';
 
     if ($sidebar) {
         echo '<aside class="sidebar" aria-label="Menu utama"><a class="merek-samping" href="' . e(url(auth_landing($peran))) . '">';
         echo '<span class="kotak-logo">' . ikon('sekolah', 26) . '</span><span>SiDiPa<small>' . e($peran === 'admin' ? 'Panel admin' : ($peran === 'bk' ? 'Bimbingan konseling' : 'Kepala sekolah')) . '</small></span></a>';
         echo '<nav class="nav-samping"><p class="label-kecil">MENU</p>';
+        $halamanAktif = $skrip === 'penanganan_detail.php' ? 'penanganan.php' : $skrip;
         foreach (menu_samping_utama($peran) as $item) {
-            $isAktif = basename($item['url']) === $skrip ? ' aria-current="page" class="item-samping aktif"' : ' class="item-samping"';
+            $isAktif = basename($item['url']) === $halamanAktif ? ' aria-current="page" class="item-samping aktif"' : ' class="item-samping"';
             echo '<a' . $isAktif . ' href="' . e(url($item['url'])) . '">' . ikon($item['ikon'], 22)
                 . '<span>' . e($item['label']) . '</span></a>';
         }
-        echo '</nav><div class="kaki-samping"><p class="label-kecil">' . e($namaSekolah) . '</p>';
-        echo '<a class="item-samping" href="' . e(url('pages/logout.php?csrf_token=' . rawurlencode(csrf_token()))) . '">' . ikon('keluar', 22) . '<span>Keluar</span></a></div></aside>';
+        echo '</nav><div class="kaki-samping"><a class="profil-samping" href="' . e(url('pages/profil.php')) . '">';
+        $fotoSamping = foto_pengguna((int) ($pengguna['id'] ?? 0));
+        echo ($fotoSamping !== '' ? '<img src="' . e(url($fotoSamping)) . '" alt="" width="38" height="38">' : '<span class="avatar-inisial">' . e(inisial($nama)) . '</span>');
+        echo '<span class="profil-samping-info"><strong>' . e($nama) . '</strong><small>' . e(label_peran($peran)) . '</small></span></a>';
+        echo '<a class="item-samping keluar-samping" href="' . e(url('pages/logout.php?csrf_token=' . rawurlencode(csrf_token()))) . '">' . ikon('keluar', 20) . '<span>Keluar</span></a></div></aside>';
+        echo '<button class="drawer-backdrop" type="button" data-tutup-sidebar aria-label="Tutup navigasi"></button>';
     }
 
     echo '<div class="konten-utama"><header class="kepala-aplikasi">';
+    if ($sidebar) {
+        echo '<button class="tombol-menu" type="button" data-toggle-sidebar aria-label="Buka navigasi" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>';
+    }
     echo '<a class="merek" href="' . e(url(auth_landing($peran))) . '">';
     echo '<span class="kotak-logo">' . ikon('sekolah', 24) . '</span><span class="teks-merek">SiDiPa<small>' . e($namaSekolah) . '</small></span></a>';
+    echo '<div class="kepala-konteks"><span>SiDiPa <span aria-hidden="true">/</span> ' . e(label_peran($peran)) . '</span></div>';
     echo '<div class="kepala-kanan">';
     echo '<span class="status-jaringan" data-status-jaringan hidden role="status"></span>';
     echo '<button type="button" class="tombol-pasang" data-pasang-pwa hidden aria-label="Pasang aplikasi SiDiPa">'

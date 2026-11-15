@@ -40,8 +40,9 @@ $didalamFrame = strtolower((string) ($_SERVER['HTTP_SEC_FETCH_DEST'] ?? '')) ===
   <title>Masuk - SiDiPa</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="<?= e(asset('css/sidipa.css')) ?>">
+  <link rel="stylesheet" href="<?= e(asset('css/redesign.css')) ?>">
 </head>
 <body class="halaman-login">
   <main class="kartu-login kartu">
